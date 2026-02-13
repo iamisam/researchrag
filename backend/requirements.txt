@@ -1,0 +1,19 @@
+# Web Framework
+fastapi==0.110.0
+uvicorn==0.27.1
+pydantic==2.6.1
+python-multipart==0.0.9
+
+# PDF & NLP
+pymupdf==1.23.21      # High-speed PDF parsing
+nltk==3.8.1           # Sentence splitting for custom chunking
+
+# Vector DB & Embeddings
+sentence-transformers==2.5.1  # Local embedding models
+
+chromadb==0.4.24              # Local vector database
+openai==1.12.0                # For the Generator (LLM)
+
+# Utilities
+python-dotenv==1.0.1  # Handling secrets (.env)
+sqlalchemy==2.0.27    # If we decide to use SQLite for metadata
