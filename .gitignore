@@ -8,7 +8,7 @@ wheels/
 *.egg-info
 
 # Virtual environments
-.venv
+backend/.venv
 
 # backend files
 backend/.env
