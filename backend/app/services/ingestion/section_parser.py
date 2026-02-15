@@ -1,38 +1,49 @@
-import pymupdf4llm
 import re
 from typing import List, Dict
+import pymupdf
+
+import pymupdf4llm
+import pymupdf.layout
+
 
 class SectionParser:
     def __init__(self):
-        # use Markdown, headers are easy to find with '#'
-        self.md_header_pattern = re.compile(r'^(#+)\s+(.*)$')
+        # Professional Academic Regex:
+        # 1. Catch Markdown headers: ^#+
+        # 2. Catch Numbered/Sub-numbered: **3.1. Header** or **4. Experiments**
+        # 3. Catch Appendix: **A. Header**
+        # 4. Catch Standard: **References** or **Abstract**
+        self.header_pattern = re.compile(
+            r'^(?:#+\s+|\*\*)'                      # Start with # or **
+            r'('                                    # Start capture group
+            r'(?:[A-Z]\.\s+)?'                      # Optional Appendix 'A. '
+            r'(?:\d+(?:\.\d+)*\.?\s+)?'             # Optional Numbering '3.4. '
+            r'[A-Z][a-zA-Z\s\&\-]+'                 # The Header Text
+            r')'                                    # End capture group
+            r'(?:\*\*)?$',                          # Optional closing **
+            re.MULTILINE
+        )
 
-    def extract_sections(self, pdf_path: str) -> List[Dict]:
-        # This one line handles: Tables -> Markdown, Multi-column -> Correct Order
+    def parse_file(self, pdf_path: str) -> List[Dict]:
+        doc = pymupdf.open(pdf_path)
         md_text = pymupdf4llm.to_markdown(pdf_path)
-        
+        return self._split_into_sections(md_text)
+
+    def _split_into_sections(self, md_text: str) -> List[Dict]:
         sections = []
-        lines = md_text.split('\n')
-        current_section = {"header": "Introduction/Abstract", "content": "", "pages": [1]}
+        matches = list(self.header_pattern.finditer(md_text))
+        
+        if not matches:
+            return [{"header": "Full Document", "content": md_text}]
 
-        for line in lines:
-            match = self.md_header_pattern.match(line)
-            if match:
-                # If we hit a new header, save the old section and start new
-                if current_section["content"].strip():
-                    sections.append(current_section)
-                
+        for i in range(len(matches)):
+            header_name = matches[i].group(1).strip()
 
-                current_section = {
-
-                    "header": match.group(2).strip(),
-                    "content": "",
-                    "pages": [] 
-                }
-
-            else:
-                current_section["content"] += line + "\n"
-
-
-        sections.append(current_section)
+            start_content = matches[i].end()
+            end_content = matches[i+1].start() if i+1 < len(matches) else len(md_text)
+            
+            content = md_text[start_content:end_content].strip()
+            if content:
+                sections.append({"header": header_name, "content": content})
+            
         return sections
