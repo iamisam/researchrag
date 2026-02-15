@@ -1287,6 +1287,18 @@ wheels = [
 ]
 
 [[package]]
+name = "pdf4llm"
+version = "0.0.9"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "pymupdf4llm" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/42/e0/0cfed6dcb634e40f7de7aab63892589fb0b94970da6fa9fdc927c46e9fba/pdf4llm-0.0.9.tar.gz", hash = "sha256:616340e1e8df370b6b138b5e82755b3b29e78226145abb89011ba92e71b3b859", size = 3125, upload-time = "2024-05-21T01:58:21.386Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/97/0f/c9771bbf11cf78bcd68139cc2ec6887982eae09d3b111a3bbd700ef6a739/pdf4llm-0.0.9-py3-none-any.whl", hash = "sha256:98188f4ed6b78e93fa9cfceb102b82ae1893f97933023126493fdb35de53cf51", size = 3015, upload-time = "2024-05-21T01:58:23.422Z" },
+]
+
+[[package]]
 name = "pillow"
 version = "12.1.1"
 source = { registry = "https://pypi.org/simple" }
@@ -1477,6 +1489,18 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/6d/3e/6233051e6abb05f836113bcd9df63c59d9c0e1bdc8b07e051b7157cf5535/PyMuPDF-1.23.21-cp312-none-manylinux2014_x86_64.whl", hash = "sha256:654ae0c2461af7c07beb73eb9d3814bc27de5e6dae4859fb1f565c46ddce012d", size = 4371623, upload-time = "2024-02-01T19:48:56.212Z" },
     { url = "https://files.pythonhosted.org/packages/bb/08/0354d912664b8feb6968243f91154986d3345c301bae381985c28b2288b1/PyMuPDF-1.23.21-cp312-none-win32.whl", hash = "sha256:01f550922196082dd571e9a831a0d69b5b2c2493636d9a69dc6bcb0dca122198", size = 3181105, upload-time = "2024-02-01T19:49:04.383Z" },
     { url = "https://files.pythonhosted.org/packages/64/b8/b0c9d52fe546921643e43e33d0299f4c8072b56976477e2edb4461d47fd5/PyMuPDF-1.23.21-cp312-none-win_amd64.whl", hash = "sha256:e1e65862414aee6f24a6cb83498f6de53544d56b18e948ccde41bd5f7743a554", size = 3403718, upload-time = "2024-02-01T19:49:00.626Z" },
+]
+
+[[package]]
+name = "pymupdf4llm"
+version = "0.0.1"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "pdf4llm" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/a3/b6/179319667cd2baac060237f5eed623279e3d094cb9ec11c54add0e2e3bc1/pymupdf4llm-0.0.1.tar.gz", hash = "sha256:702f54b1e195a571a9f9be6ae702cc7d524c17adae34f5710bbbd4bb6889cc07", size = 2142, upload-time = "2024-04-24T21:24:11.046Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/5b/eb/59261c583122102bf39e65f3f4e4d0405e16c5f8fe3a890f421ee1254f57/pymupdf4llm-0.0.1-py3-none-any.whl", hash = "sha256:e2c8bf6817b15b2a7d76b1a243f3e4e36f95c8a3c8eb571b445c617e080d3391", size = 2086, upload-time = "2024-04-24T21:24:13.764Z" },
 ]
 
 [[package]]
@@ -1713,6 +1737,7 @@ dependencies = [
     { name = "openai" },
     { name = "pydantic" },
     { name = "pymupdf" },
+    { name = "pymupdf4llm" },
     { name = "python-dotenv" },
     { name = "python-multipart" },
     { name = "sentence-transformers" },
@@ -1728,6 +1753,7 @@ requires-dist = [
     { name = "openai", specifier = "==1.12.0" },
     { name = "pydantic", specifier = "==2.6.1" },
     { name = "pymupdf", specifier = "==1.23.21" },
+    { name = "pymupdf4llm", specifier = ">=0.0.1" },
     { name = "python-dotenv", specifier = "==1.0.1" },
     { name = "python-multipart", specifier = "==0.0.9" },
     { name = "sentence-transformers", specifier = "==2.5.1" },
