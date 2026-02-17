@@ -1,17 +1,24 @@
 import os
+import io
 from pathlib import Path
 from unstructured.partition.pdf import partition_pdf
 
-def partition_research_paper(pdf_path: str):
-    paper_name = Path(pdf_path).stem
+def partition_research_paper(pdf_input: bytes | str, paper_name: str = None):
     output_dir = Path(f"data/processed/{paper_name}")
     
-
-    print(f"🚀 Partitioning {pdf_path} using Unstructured (hi_res)...")
+    if isinstance(pdf_input, bytes):
+        pdf_file = io.BytesIO(pdf_input)
+        paper_name = paper_name or "document"
+        partition_kwargs = {"file": pdf_file}
+        print(f"🔍 Partitioning bytes input (paper: {paper_name}) using Unstructured (hi_res)...")
+    else:
+        paper_name = Path(pdf_path).stem
+        partition_kwargs = {"filename": pdf_input}
+        print(f"🔍 Partitioning {pdf_input} using Unstructured (hi_res)...")
 
     # The 'hi_res' strategy identifies tables and images geometrically
     elements = partition_pdf(
-        filename=pdf_path,
+        **partition_kwargs,
         infer_table_structure=True,
         strategy="hi_res",
         

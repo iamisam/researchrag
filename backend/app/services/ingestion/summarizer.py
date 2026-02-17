@@ -1,10 +1,9 @@
 import os
-import asyncio
 from dotenv import load_dotenv
 import openai
 from langchain_groq import ChatGroq
+from langchain_openai import ChatOpenAI
 from langchain_core.prompts import ChatPromptTemplate
-from langchain_core.messages import HumanMessage
 from langchain_core.output_parsers import StrOutputParser
 
 load_dotenv()
@@ -75,6 +74,7 @@ class MultimodalSummarizer:
         batch_inputs = [{"text": t} for t in texts]
         return await chain.abatch(batch_inputs, config={"max_concurrency": 5})
 
+
     async def _summarize_single_image(self, img: dict) -> str:
         """Summarize a single image by building the message manually."""
         payload = img.get('payload')
@@ -85,6 +85,8 @@ class MultimodalSummarizer:
         
         mime_type = img.get('mime_type', 'image/png')
         
+        # Build the message directly — ChatPromptTemplate can't interpolate
+        # variables inside nested dict values like image_url, so we do it manually
         message = HumanMessage(content=[
             {
                 "type": "text",
@@ -118,6 +120,7 @@ class MultimodalSummarizer:
                 print(f"  ⚠️  Skipping image on page {img.get('page')} — no base64 payload.")
                 results.append("No image data available.")
 
+        # Run with concurrency limit via semaphore
         semaphore = asyncio.Semaphore(2)
 
         async def limited(img):
