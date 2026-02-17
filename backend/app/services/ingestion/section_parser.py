@@ -1,49 +1,63 @@
 import re
 from typing import List, Dict
-import pymupdf
-
-import pymupdf4llm
-import pymupdf.layout
-
 
 class SectionParser:
     def __init__(self):
-        # Professional Academic Regex:
-        # 1. Catch Markdown headers: ^#+
-        # 2. Catch Numbered/Sub-numbered: **3.1. Header** or **4. Experiments**
-        # 3. Catch Appendix: **A. Header**
-        # 4. Catch Standard: **References** or **Abstract**
+        # Professional Regex to catch hierarchical subheadings (e.g., 3.1, 4.2.1)
         self.header_pattern = re.compile(
-            r'^(?:#+\s+|\*\*)'                      # Start with # or **
-            r'('                                    # Start capture group
-            r'(?:[A-Z]\.\s+)?'                      # Optional Appendix 'A. '
-            r'(?:\d+(?:\.\d+)*\.?\s+)?'             # Optional Numbering '3.4. '
-            r'[A-Z][a-zA-Z\s\&\-]+'                 # The Header Text
-            r')'                                    # End capture group
-            r'(?:\*\*)?$',                          # Optional closing **
+            r'((?:\d+(?:\.\d+)+\.?\s+)[A-Z][a-zA-Z\s\&\-]+)',
             re.MULTILINE
         )
 
-    def parse_file(self, pdf_path: str) -> List[Dict]:
-        doc = pymupdf.open(pdf_path)
-        md_text = pymupdf4llm.to_markdown(pdf_path)
-        return self._split_into_sections(md_text)
+    def refine_elements(self, elements: List[Dict]) -> List[Dict]:
+        refined = []
+        for el in elements:
+            # We target narrative text where Unstructured often lumps subheaders in
+            if el['type'] == 'narrative_text':
+                text = el['text']
+                matches = list(self.header_pattern.finditer(text))
+                
+                if matches:
+                    refined.extend(self._split_block(el, matches))
+                else:
+                    refined.append(el)
+            else:
+                refined.append(el)
+        return refined
 
-    def _split_into_sections(self, md_text: str) -> List[Dict]:
-        sections = []
-        matches = list(self.header_pattern.finditer(md_text))
-        
-        if not matches:
-            return [{"header": "Full Document", "content": md_text}]
+    def _split_block(self, original_el: Dict, matches: list) -> List[Dict]:
+        new_elements = []
+        text = original_el['text']
+        last_idx = 0
+        page_num = original_el.get('page')
 
-        for i in range(len(matches)):
-            header_name = matches[i].group(1).strip()
-
-            start_content = matches[i].end()
-            end_content = matches[i+1].start() if i+1 < len(matches) else len(md_text)
+        for match in matches:
+            # 1. Extract text BEFORE the header
+            pre_text = text[last_idx:match.start()].strip()
+            if pre_text:
+                new_elements.append({
+                    "type": "narrative_text",
+                    "text": pre_text,
+                    "page": page_num
+                })
             
-            content = md_text[start_content:end_content].strip()
-            if content:
-                sections.append({"header": header_name, "content": content})
+            # 2. Extract the HEADER itself
+            header_text = match.group(1).strip()
+            new_elements.append({
+                "type": "subheading",
+                "text": header_text,
+                "page": page_num
+            })
             
-        return sections
+            last_idx = match.end()
+
+        # 3. Extract any remaining text AFTER the last header
+        post_text = text[last_idx:].strip()
+        if post_text:
+            new_elements.append({
+                "type": "narrative_text",
+                "text": post_text,
+                "page": page_num
+            })
+
+        return new_elements
