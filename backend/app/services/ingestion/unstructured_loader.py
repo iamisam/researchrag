@@ -10,11 +10,11 @@ def partition_research_paper(pdf_input: bytes | str, paper_name: str = None):
         pdf_file = io.BytesIO(pdf_input)
         paper_name = paper_name or "document"
         partition_kwargs = {"file": pdf_file}
-        print(f"🔍 Partitioning bytes input (paper: {paper_name}) using Unstructured (hi_res)...")
+        print(f"Partitioning bytes input (paper: {paper_name}) using Unstructured (hi_res)...")
     else:
         paper_name = Path(pdf_path).stem
         partition_kwargs = {"filename": pdf_input}
-        print(f"🔍 Partitioning {pdf_input} using Unstructured (hi_res)...")
+        print(f"Partitioning {pdf_input} using Unstructured (hi_res)...")
 
     # The 'hi_res' strategy identifies tables and images geometrically
     elements = partition_pdf(
@@ -92,8 +92,8 @@ def partition_research_paper(pdf_input: bytes | str, paper_name: str = None):
                 "page": chunk.metadata.page_number
             })
 
-    print(f"✅ Partitioning Complete.")
-    print(f"📊 Text Blocks: {len(text_elements)} | Tables: {len(table_elements)} | Images: {len(image_elements)}")
+    print(f"Partitioning Complete.")
+    print(f"Text Blocks: {len(text_elements)} | Tables: {len(table_elements)} | Images: {len(image_elements)}")
     
     return text_elements, table_elements, image_elements
 

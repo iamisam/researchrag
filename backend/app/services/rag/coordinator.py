@@ -89,7 +89,7 @@ class RAGCoordinator:
         #Deduplication Check
         existing_paper = await self.papers_collection.find_one({"file_hash": file_hash})
         if existing_paper:
-            print(f"⏩ Skipping {file_name}: Paper already processed (ID: {file_hash})")
+            print(f"Skipping {file_name}: Paper already processed (ID: {file_hash})")
             return file_hash
 
         #Run the Ingestion Pipeline (Phase 1, 2, 3)
@@ -112,5 +112,5 @@ class RAGCoordinator:
             "status": "completed"
         })
         
-        print(f"✅ Full ingestion complete for: {file_name}")
+        print(f"Full ingestion complete for: {file_name}")
         return file_hash

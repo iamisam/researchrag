@@ -126,7 +126,7 @@ class MultimodalSummarizer:
             if img.get('payload'):
                 valid_images.append(img)
             else:
-                print(f"  ⚠️  Skipping image on page {img.get('page')} – no base64 payload.")
+                print(f"Skipping image on page {img.get('page')} – no base64 payload.")
                 results.append("No image data available.")
 
         # Run with concurrency limit via semaphore
