@@ -3,7 +3,7 @@ from typing import List, Dict
 
 class SectionParser:
     def __init__(self):
-        # Professional Regex to catch hierarchical subheadings (e.g., 3.1, 4.2.1)
+        #Regex to catch hierarchical subheadings (e.g., 3.1, 4.2.1)
         self.header_pattern = re.compile(
             r'((?:\d+(?:\.\d+)+\.?\s+)[A-Z][a-zA-Z\s\&\-]+)',
             re.MULTILINE
@@ -12,7 +12,6 @@ class SectionParser:
     def refine_elements(self, elements: List[Dict]) -> List[Dict]:
         refined = []
         for el in elements:
-            # We target narrative text where Unstructured often lumps subheaders in
             if el['type'] == 'narrative_text':
                 text = el['text']
                 matches = list(self.header_pattern.finditer(text))
@@ -32,7 +31,7 @@ class SectionParser:
         page_num = original_el.get('page')
 
         for match in matches:
-            # 1. Extract text BEFORE the header
+            #Extract text before the header
             pre_text = text[last_idx:match.start()].strip()
             if pre_text:
                 new_elements.append({
@@ -41,7 +40,7 @@ class SectionParser:
                     "page": page_num
                 })
             
-            # 2. Extract the HEADER itself
+            #Extract the header itself
             header_text = match.group(1).strip()
             new_elements.append({
                 "type": "subheading",
@@ -51,7 +50,7 @@ class SectionParser:
             
             last_idx = match.end()
 
-        # 3. Extract any remaining text AFTER the last header
+        #Extract any remaining text AFTER the last header
         post_text = text[last_idx:].strip()
         if post_text:
             new_elements.append({

@@ -11,15 +11,15 @@ async def full_ingestion_pipeline(file_bytes: bytes, filename: str):
     """
     Full ingestion pipeline for uploaded PDFs
     """
-    # 1. Extraction & Refinement
+    #Extraction & Refinement
     text_els, table_els, image_els = partition_research_paper(file_bytes, paper_name=filename)
     parser = SectionParser()
     refined_text = parser.refine_elements(text_els)
     
-    # 2. Summarization with rate limiting
+    #Summarization with rate limiting
     summarizer = MultimodalSummarizer()
     
-    # Process in chunks to avoid rate limits
+    #Process in chunks to avoid rate limits
     text_sums = []
     chunk_size = 3
     for i in range(0, len(refined_text), chunk_size):
@@ -55,11 +55,11 @@ async def full_ingestion_pipeline(file_bytes: bytes, filename: str):
 async def upload_document(file: UploadFile = File(...)):
     """Upload and process a PDF document"""
     
-    # Validate file type
+    #Validate file type
     if not file.filename.endswith('.pdf'):
         raise HTTPException(status_code=400, detail="Only PDF files are allowed")
     
-    # Validate file size (e.g., max 50MB)
+    #Validate file size (e.g., max 50MB)
     content = await file.read()
     if len(content) > 50 * 1024 * 1024:  # 50MB
         raise HTTPException(status_code=400, detail="File too large (max 50MB)")
@@ -67,7 +67,7 @@ async def upload_document(file: UploadFile = File(...)):
     try:
         coordinator = RAGCoordinator()
         
-        # Process the document
+        #Process the document
         file_hash = await coordinator.process_new_paper(
             file_name=file.filename,
             file_bytes=content,
@@ -111,14 +111,14 @@ async def delete_document(file_hash: str):
     try:
         coordinator = RAGCoordinator()
         
-        # Delete from papers collection
+        #Delete from papers collection
         paper_result = await coordinator.papers_collection.delete_one({"file_hash": file_hash})
         
-        # Delete from raw_assets
+        #Delete from raw_assets
         chunks_result = await coordinator.doc_store.delete_many({"file_hash": file_hash})
         
-        # Delete from ChromaDB
-        # Note: ChromaDB delete by metadata filter
+        #Delete from ChromaDB
+        #ChromaDB deletes by metadata filter
         coordinator.vector_store.delete(where={"file_hash": file_hash})
         
         if paper_result.deleted_count == 0:

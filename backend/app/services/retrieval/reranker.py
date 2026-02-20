@@ -2,7 +2,7 @@ from flashrank import Ranker, RerankRequest
 
 class RerankService:
     def __init__(self):
-        # FlashRank is lightweight and fast for CPU
+        # FlashRank -> lightweight and fast for CPU
         self.ranker = Ranker(model_name="ms-marco-MiniLM-L-12-v2", cache_dir="./data/flashrank_cache")
 
     def rerank(self, query: str, candidates: list, top_n: int = 5):

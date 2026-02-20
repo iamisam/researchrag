@@ -14,7 +14,7 @@ load_dotenv()
 async def main():
     coordinator = RAGCoordinator()
     
-    # Define your source directory
+    # Define source directory
     pdf_dir = "./data/samples/" 
     
     for filename in os.listdir(pdf_dir):
@@ -33,10 +33,10 @@ async def main():
                 """
                 Callback function that connects Phases 1, 2, and 3.
                 """
-                # Phase 1: Extraction
+                #Extraction
                 text_elements, table_elements, image_elements = partition_research_paper(file_bytes, paper_name=_filename)
                 
-                # Phase 2: Refinement
+                #Refinement
                 parser = SectionParser()
                 refined_text = parser.refine_elements(text_elements) 
 
@@ -46,7 +46,7 @@ async def main():
                     'images': image_elements,
                 }
                 
-                # Phase 3: Multimodal Summarization (Groq)
+                #Multimodal Summarization (Groq)
                 summarizer = MultimodalSummarizer()
                 
                 # Run summarizations in parallel batches
@@ -68,8 +68,8 @@ async def main():
                     }
                 }
 
-            # Phase 4: Coordination & Storage
-            # This handles Hash Check -> Pipeline -> Double-Write
+            #Coordination & Storage
+            #This handles Hash Check -> Pipeline -> Double-Write
             file_hash = await coordinator.process_new_paper(
                 file_name=filename,
                 file_bytes=pdf_bytes,

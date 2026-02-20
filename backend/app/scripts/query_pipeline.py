@@ -19,17 +19,17 @@ class QueryPipeline:
 
         print(f"\n🔍 Processing: '{query_str}'")
 
-        # 1. Broad Retrieval (ChromaDB)
+        #Broad Retrieval (ChromaDB)
         candidates = await self.searcher.get_initial_candidates(query_str, top_k=top_k)
         
-        # 2. Precision Reranking (FlashRank)
+        #Precision Reranking (FlashRank)
         top_results = self.reranker.rerank(query_str, candidates, top_n=top_n)
         
-        # 3. Data Hydration (MongoDB)
+        #Data Hydration (MongoDB)
         chunk_ids = [res['id'] for res in top_results]
         assets = await self.searcher.hydrate_assets(chunk_ids)
         
-        # 4. Multimodal Generation (Groq)
+        #Multimodal Generation (Groq)
         output = self.generator.generate_answer(query_str, assets)
         
         return output
@@ -38,7 +38,6 @@ async def test_runner():
     """Simple test script to verify the dynamic pipeline."""
     pipeline = QueryPipeline()
     
-    # You can change these questions to test different papers/assets
     test_queries = [
         "What are the key performance metrics in the results table?",
         "Does the paper mention any specific hardware used for training?",

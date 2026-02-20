@@ -12,21 +12,21 @@ from langchain_core.documents import Document
 load_dotenv()
 class RAGCoordinator:
     def __init__(self):
-        # 1. Initialize Local Embeddings (BGE-M3)
+        #Initialize Local Embeddings (BGE-M3)
         self.embeddings = HuggingFaceEmbeddings(
             model_name="BAAI/bge-m3",
-            model_kwargs={'device': 'cuda'},  # Switch to 'cuda' later if needed
+            model_kwargs={'device': 'cuda'},
             encode_kwargs={'normalize_embeddings': True}
         )
 
-        # 2. Initialize Persistent ChromaDB
+        #Initialize Persistent ChromaDB
         self.vector_store = Chroma(
             collection_name="research_summaries",
             embedding_function=self.embeddings,
             persist_directory="./data/chroma_db"
         )
 
-        # 3. Initialize Async MongoDB (Motor)
+        #Initialize Async MongoDB (Motor)
         self.mongo_client = AsyncIOMotorClient(
             os.getenv("MONGO_URI"), 
             tlsCAFile=certifi.where(),
@@ -86,17 +86,17 @@ class RAGCoordinator:
         """
         file_hash = self.generate_file_hash(file_bytes)
         
-        # 1. Deduplication Check
+        #Deduplication Check
         existing_paper = await self.papers_collection.find_one({"file_hash": file_hash})
         if existing_paper:
             print(f"⏩ Skipping {file_name}: Paper already processed (ID: {file_hash})")
             return file_hash
 
-        # 2. Run the Ingestion Pipeline (Phase 1, 2, 3)
-        # This function should return: {'text': [], 'tables': [], 'images': [], 'summaries': {}}
+        #Run the Ingestion Pipeline (Phase 1, 2, 3)
+        #return: {'text': [], 'tables': [], 'images': [], 'summaries': {}}
         results = await processing_func(file_bytes)
         
-        # 3. Trigger Double-Write for each asset type
+        #Trigger Double-Write for each asset type
         ingest_tasks = [
             self.ingest_assets(file_hash, file_name, "text", results['summaries']['text'], results['text']),
             self.ingest_assets(file_hash, file_name, "table", results['summaries']['table'], results['tables']),
@@ -105,7 +105,7 @@ class RAGCoordinator:
         
         await asyncio.gather(*ingest_tasks)
 
-        # 4. Log successful processing to paper registry
+        #Log successful processing to paper registry
         await self.papers_collection.insert_one({
             "file_name": file_name,
             "file_hash": file_hash,

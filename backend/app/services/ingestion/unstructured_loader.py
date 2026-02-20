@@ -26,9 +26,9 @@ def partition_research_paper(pdf_input: bytes | str, paper_name: str = None):
         extract_images_in_pdf=True,
 
         extract_image_block_types=["Image", "Figure"],
-        extract_image_block_to_payload=True, # We want files on disk, not base64 strings
+        extract_image_block_to_payload=True,# not base64 strings
         
-        # Optional: chunking at the Unstructured level (we'll refine this later)
+        #chunking at the Unstructured level 
         chunking_strategy="by_title", 
         max_characters=5000,
         combine_text_under_n_chars=2000,
@@ -41,7 +41,7 @@ def partition_research_paper(pdf_input: bytes | str, paper_name: str = None):
     image_elements = []
 
     for chunk in elements:
-        # 1. Handle Tables (often kept separate or inside CompositeElements)
+        #Handle Tables (kept separate or inside CompositeElements)
         if "Table" in str(type(chunk)):
             table_elements.append({
                 "type": "table",
@@ -50,16 +50,16 @@ def partition_research_paper(pdf_input: bytes | str, paper_name: str = None):
                 "page": chunk.metadata.page_number
             })
 
-        # 2. Handle CompositeElements (where text and images are now hidden)
+        #Handle CompositeElements (where text and images are hidden)
         elif "CompositeElement" in str(type(chunk)):
-            # Add the text of the chunk to our text array for patching
+            # Add the text of the chunk to text array for patching
             text_elements.append({
                 "type": "narrative_text",
                 "text": chunk.text,
                 "page": chunk.metadata.page_number
             })
 
-            # REACH INSIDE: Extract hidden images and tables from the chunk's origins
+            #Extract hidden images and tables from the chunk's origins
             if hasattr(chunk.metadata, "orig_elements"):
                 for el in chunk.metadata.orig_elements:
                     el_type = str(type(el))

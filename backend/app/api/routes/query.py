@@ -22,7 +22,7 @@ async def query_documents(request: QueryRequest):
         pipeline = QueryPipeline()
         
         # Execute the query
-        # Note: You'll need to add file_hash filtering to SearchEngine later
+        # TODO: need to add file_hash filtering to SearchEngine later
         result = await pipeline.execute(
             query_str=request.query,
             top_k=request.top_k,

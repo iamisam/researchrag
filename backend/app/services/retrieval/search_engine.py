@@ -7,21 +7,21 @@ from langchain_huggingface import HuggingFaceEmbeddings
 
 class SearchEngine:
     def __init__(self):
-        # 1. Reuse your established embedding model
+        #Reuse embedding model
         self.embeddings = HuggingFaceEmbeddings(
             model_name="BAAI/bge-m3",
             model_kwargs={'device': 'cuda'}, # or 'cuda'
             encode_kwargs={'normalize_embeddings': True}
         )
 
-        # 2. Connect to the existing Vector Store
+        #Connect to the existing Vector Store
         self.vector_store = Chroma(
             collection_name="research_summaries",
             embedding_function=self.embeddings,
             persist_directory="./data/chroma_db"
         )
 
-        # 3. Connect to MongoDB for "Hydration"
+        #Connect to MongoDB for "Hydration"
         self.mongo_client = AsyncIOMotorClient(
             os.getenv("MONGO_URI"),
             tlsCAFile=certifi.where()
@@ -31,7 +31,7 @@ class SearchEngine:
 
     async def get_initial_candidates(self, query: str, top_k: int = 15):
         """Retrieves top_k candidates from ChromaDB."""
-        # We use similarity_search to get the Document objects
+        #use similarity_search to get the Document objects
         results = await asyncio.to_thread(
             self.vector_store.similarity_search, query, k=top_k
         )
