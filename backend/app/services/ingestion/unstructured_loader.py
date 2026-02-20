@@ -65,13 +65,15 @@ def partition_research_paper(pdf_input: bytes | str, paper_name: str = None):
                     el_type = str(type(el))
                     
                     if "Image" in el_type or "Figure" in el_type:
-                        image_elements.append({
-                            "type": "image",
-                            "payload": getattr(el.metadata, "image_base64", None),
-                            "mime_type": getattr(el.metadata, "image_mime_type", "image/png"),
-                            "text": getattr(el, "text", ""),
-                            "page": chunk.metadata.page_number
-                        })
+                        payload = getattr(el.metadata, "image_base64", None)
+                        if payload:
+                            image_elements.append({
+                                "type": "image",
+                                "payload": payload,
+                                "mime_type": getattr(el.metadata, "image_mime_type", "image/png"),
+                                "text": getattr(el, "text", ""),
+                                "page": chunk.metadata.page_number
+                            })
                     
                     # Double-check for tables that got nested inside the chunk
                     elif "Table" in el_type and not any(t['text'] == el.text for t in table_elements):
