@@ -20,7 +20,7 @@ def test_unstructured_output(pdf_path: str):
         # Image extraction settings
         extract_images_in_pdf=True,
         extract_image_block_to_payload=True, # Encode images as base64
-        extract_image_block_types=["Image", "Table", "Figure"] # Broad extraction
+        extract_image_block_types=["Image", "Figure"] # Broad extraction
     )
 
 

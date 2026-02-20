@@ -39,7 +39,7 @@ class RAGCoordinator:
         """Create a unique SHA-256 signature for the file content."""
         return hashlib.sha256(file_bytes).hexdigest()
 
-    async def ingest_assets(self, file_hash: str, type_name: str, summaries: list, raw_elements: list):
+    async def ingest_assets(self, file_hash: str, file_name: str, type_name: str, summaries: list, raw_elements: list):
         """
         Orchestrates the double-write for a batch of summaries and raw elements.
         - file_hash: The parent ID of the document
@@ -65,6 +65,7 @@ class RAGCoordinator:
             mongo_payload = {
                 "chunk_id": chunk_id,
                 "file_hash": file_hash,
+                "file_name": file_name,
                 "type": type_name,
                 "raw_content": raw,
                 "summary": summary
@@ -97,9 +98,9 @@ class RAGCoordinator:
         
         # 3. Trigger Double-Write for each asset type
         ingest_tasks = [
-            self.ingest_assets(file_hash, "text", results['summaries']['text'], results['text']),
-            self.ingest_assets(file_hash, "table", results['summaries']['table'], results['tables']),
-            self.ingest_assets(file_hash, "image", results['summaries']['image'], results['images'])
+            self.ingest_assets(file_hash, file_name, "text", results['summaries']['text'], results['text']),
+            self.ingest_assets(file_hash, file_name, "table", results['summaries']['table'], results['tables']),
+            self.ingest_assets(file_hash, file_name, "image", results['summaries']['image'], results['images'])
         ]
         
         await asyncio.gather(*ingest_tasks)

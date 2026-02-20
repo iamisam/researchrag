@@ -22,17 +22,33 @@ class ResponseGenerator:
 
         for asset in context_assets:
             c_type = asset['type']
-            content = asset['raw_content']
+            content = asset.get('raw_content', '')
+
+            page_num = '?'
             
-            # Format based on type
+            if isinstance(content, dict):
+                page_num = content.get('page', '?')
+
+                        # Format based on type
             if c_type == 'table':
-                context_str += f"\n[TABLE DATA (HTML)]:\n{content['html']}\n"
+                if isinstance(content, dict):
+                    context_str += f"\n[TABLE DATA (HTML)]:\n{content.get('html', content.get('text', ''))}\n"
+                    page_num = content.get('page', '?')
+                else:
+                    context_str += f"\n[TABLE DATA]:\n{content}\n"
             elif c_type == 'image':
-                context_str += f"\n[IMAGE ANALYSIS]:\n{asset['summary']}\n"
+                context_str += f"\n[IMAGE ANALYSIS]:\n{asset.get('summary', '')}\n"
+                if isinstance(content, dict):
+                    page_num = content.get('page', '?')
             else:
-                context_str += f"\n[TEXT]:\n{content}\n"
+                if isinstance(content, dict):
+                    context_str += f"\n[TEXT]:\n{content.get('text', content)}\n"
+                    page_num = content.get('page', '?')
+                else:
+                    context_str += f"\n[TEXT]:\n{content}\n"
             
-            sources.append(f"File: {asset.get('file_name', 'Unknown')}, Page: {asset.get('page', '?')}")
+            file_name = asset.get('file_name', 'Unknown')
+            sources.append(f"File: {file_name}, Page: {page_num}")
 
         prompt = f"""
         Answer the following question using the provided context. 

@@ -76,8 +76,8 @@ async def run_system():
     
     query_engine = QueryPipeline()
     test_queries = [
-        "What are the main results shown in the tables of this paper?",
-        "Describe the visual data present in the charts."
+        "What datasets did they try the object detection baseline results on and using which approach?",
+        "How has the method worked on the COCO dataset"
     ]
 
     for q in test_queries:

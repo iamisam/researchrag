@@ -25,7 +25,7 @@ def partition_research_paper(pdf_input: bytes | str, paper_name: str = None):
         # Image extraction settings
         extract_images_in_pdf=True,
 
-        extract_image_block_types=["Image", "Figure", "Table"],
+        extract_image_block_types=["Image", "Figure"],
         extract_image_block_to_payload=True, # We want files on disk, not base64 strings
         
         # Optional: chunking at the Unstructured level (we'll refine this later)
