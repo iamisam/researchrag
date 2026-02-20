@@ -50,20 +50,21 @@ async def main():
                 summarizer = MultimodalSummarizer()
                 
                 # Run summarizations in parallel batches
-                text_task = summarizer.summarize_texts_batch(refined_data['text'])
-                table_task = summarizer.summarize_tables_batch(refined_data['tables'])
-                image_task = summarizer.summarize_image_batch(refined_data['images'])
-                
-                summaries = await asyncio.gather(text_task, table_task, image_task)
+                text_task = await summarizer.summarize_texts_batch(refined_data['text'])
+                await asyncio.sleep(2)
+                table_task = await summarizer.summarize_tables_batch(refined_data['tables'])
+                await asyncio.sleep(2)
+                image_task = await summarizer.summarize_image_batch(refined_data['images'])
+                await asyncio.sleep(2)
                 
                 return {
                     'text': refined_data['text'],
                     'tables': refined_data['tables'],
                     'images': refined_data['images'],
                     'summaries': {
-                        'text': summaries[0],
-                        'table': summaries[1],
-                        'image': summaries[2]
+                        'text': text_task,
+                        'table': table_task,
+                        'image': image_task
                     }
                 }
 

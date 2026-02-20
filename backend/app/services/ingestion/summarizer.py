@@ -1,10 +1,14 @@
 import os
+import asyncio
 from dotenv import load_dotenv
 import openai
 from langchain_groq import ChatGroq
 from langchain_openai import ChatOpenAI
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.output_parsers import StrOutputParser
+from langchain_core.messages import HumanMessage
+from groq import RateLimitError
+
 
 load_dotenv()
 
@@ -14,6 +18,7 @@ class MultimodalSummarizer:
         self.text_llm = ChatGroq(
             model="llama-3.1-8b-instant",
             temperature=0.5,
+
             groq_api_key=os.getenv("GROQ_API_KEY")
         )
         
@@ -27,6 +32,7 @@ class MultimodalSummarizer:
         self.parser = StrOutputParser()
 
     async def summarize_tables_batch(self, tables_data: list) -> list:
+
         """
         Takes a list of dicts: [{'html': '...', 'text': '...'}] 
         Matches the keys from your Unstructured loader.
@@ -51,7 +57,7 @@ class MultimodalSummarizer:
             for t in tables_data
         ]
         
-        return await chain.abatch(batch_inputs, config={"max_concurrency": 3})
+        return await chain.abatch(batch_inputs, config={"max_concurrency": 2})
 
     async def summarize_texts_batch(self, texts: list) -> list:
         """
@@ -72,7 +78,7 @@ class MultimodalSummarizer:
         chain = prompt | self.text_llm | self.parser
         
         batch_inputs = [{"text": t} for t in texts]
-        return await chain.abatch(batch_inputs, config={"max_concurrency": 5})
+        return await chain.abatch(batch_inputs, config={"max_concurrency": 2})
 
 
     async def _summarize_single_image(self, img: dict) -> str:
@@ -85,7 +91,7 @@ class MultimodalSummarizer:
         
         mime_type = img.get('mime_type', 'image/png')
         
-        # Build the message directly — ChatPromptTemplate can't interpolate
+        # Build the message directly – ChatPromptTemplate can't interpolate
         # variables inside nested dict values like image_url, so we do it manually
         message = HumanMessage(content=[
             {
@@ -99,6 +105,7 @@ class MultimodalSummarizer:
             {
                 "type": "image_url",
                 "image_url": {
+
                     "url": f"data:{mime_type};base64,{payload}"
                 }
             }
@@ -107,8 +114,10 @@ class MultimodalSummarizer:
         response = await self.vision_llm.ainvoke([message])
         return self.parser.invoke(response)
 
+
     async def summarize_image_batch(self, image_elements: list) -> list:
         """Uses Llama 4 Scout vision to describe images from a research paper."""
+
         
         # Filter out images with no payload and warn
         valid_images = []
@@ -117,11 +126,12 @@ class MultimodalSummarizer:
             if img.get('payload'):
                 valid_images.append(img)
             else:
-                print(f"  ⚠️  Skipping image on page {img.get('page')} — no base64 payload.")
+                print(f"  ⚠️  Skipping image on page {img.get('page')} – no base64 payload.")
                 results.append("No image data available.")
 
         # Run with concurrency limit via semaphore
         semaphore = asyncio.Semaphore(2)
+
 
         async def limited(img):
             async with semaphore:
