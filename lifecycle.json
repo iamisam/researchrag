@@ -1,0 +1,10 @@
+{
+	"Rules": [{
+		"ID": "DeleteOldUploads",
+		"Status": "Enabled",
+		"Prefix": "uploads/",
+		"Expiration": {
+			"Days": 90
+		}
+	}]
+}
